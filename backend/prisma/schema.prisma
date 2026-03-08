@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id            String   @id @default(uuid())
+  nome          String
+  email         String   @unique
+  senha         String
+  criado_em     DateTime @default(now())
+
+  membros       Membro[]
+  contas        ContaPessoal[]
+  notificacoes  Notificacao[]
+}
+
+model Casa {
+  id          String   @id @default(uuid())
+  nome        String
+  descricao   String?
+  criado_em   DateTime @default(now())
+
+  membros             Membro[]
+  despesas            Despesa[]
+  atividades          Atividade[]
+  despesasRecorrentes DespesaRecorrente[]
+  mesesFechados       MesFechado[]
+}
+
+model MesFechado {
+  id            String @id @default(uuid())
+  casaId        String
+  mes_referencia String
+
+  casa Casa @relation(fields: [casaId], references: [id], onDelete: Cascade)
+
+  @@unique([casaId, mes_referencia])
+}
+
+model Membro {
+  id        String  @id @default(uuid())
+  casaId    String
+  usuarioId String
+  nome      String
+  chave_pix String?
+  role      String
+  ativo     Boolean @default(true)
+
+  casa      Casa    @relation(fields: [casaId], references: [id], onDelete: Cascade)
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  rateios   Rateio[]
+}
+
+model Despesa {
+  id                String    @id @default(uuid())
+  casaId            String
+  descricao         String
+  valor             Float
+  categoria         String
+  data_vencimento   DateTime?
+  quem_pagou        String
+  mes_referencia    String
+  status            String
+  criado_em         DateTime  @default(now())
+  quantidade_parcelas Int?
+  despesa_recorrente_id String?
+
+  casa              Casa      @relation(fields: [casaId], references: [id], onDelete: Cascade)
+  rateios           Rateio[]
+  parcelas          Parcela[]
+  despesaRecorrente DespesaRecorrente? @relation(fields: [despesa_recorrente_id], references: [id])
+}
+
+model DespesaRecorrente {
+  id          String   @id @default(uuid())
+  casaId      String
+  descricao   String
+  valor       Float
+  categoria   String
+  dia_vencimento Int
+  criado_em   DateTime @default(now())
+
+  casa     Casa     @relation(fields: [casaId], references: [id], onDelete: Cascade)
+  despesas Despesa[]
+}
+
+model Rateio {
+  id             String    @id @default(uuid())
+  despesaId      String
+  membroId       String
+  valor          Float
+  status         String
+  data_criacao   DateTime  @default(now())
+  data_pagamento DateTime?
+
+  despesa Despesa @relation(fields: [despesaId], references: [id], onDelete: Cascade)
+  membro  Membro  @relation(fields: [membroId], references: [id], onDelete: Cascade)
+}
+
+model Parcela {
+  id               String  @id @default(uuid())
+  despesaPaiId     String
+  numero           Int
+  valor            Float
+  mes_referencia   String
+  status           String
+
+  despesa Despesa @relation(fields: [despesaPaiId], references: [id], onDelete: Cascade)
+}
+
+model ContaPessoal {
+  id              String   @id @default(uuid())
+  usuarioId       String
+  descricao       String
+  valor_total     Float
+  parcelas        Int
+  valor_parcela   Float
+  parcela_atual   Int
+  mes_referencia  String
+  data_vencimento DateTime?
+  criado_em       DateTime @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+}
+
+model Notificacao {
+  id        String   @id @default(uuid())
+  usuarioId String
+  tipo      String
+  mensagem  String
+  lido      Boolean  @default(false)
+  criado_em DateTime @default(now())
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+}
+
+model Pagamento {
+  id             String   @id @default(uuid())
+  pagador_id     String
+  recebedor_id   String
+  valor          Float
+  despesa_id     String
+  data_pagamento DateTime @default(now())
+}
+
+model Atividade {
+  id        String   @id @default(uuid())
+  casaId    String
+  usuarioId String
+  tipo      String
+  descricao String
+  criado_em DateTime @default(now())
+
+  casa Casa @relation(fields: [casaId], references: [id], onDelete: Cascade)
+}
