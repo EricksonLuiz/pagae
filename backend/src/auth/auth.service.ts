@@ -33,7 +33,7 @@ export class AuthService {
     return this.usuariosService.findById(userId);
   }
 
-  private generateToken(usuario: { id: string; email: string; nome?: string }) {
+  private generateToken(usuario: { id: string; email: string; nome?: string; chave_pix?: string | null }) {
     const payload = { sub: usuario.id, email: usuario.email };
     return {
       access_token: this.jwtService.sign(payload),
@@ -41,6 +41,7 @@ export class AuthService {
         id: usuario.id,
         email: usuario.email,
         nome: usuario.nome || '',
+        chave_pix: usuario.chave_pix ?? null,
       },
     };
   }

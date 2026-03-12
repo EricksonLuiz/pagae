@@ -11,15 +11,27 @@ export class NotificacoesService {
     });
   }
 
-  async findAll(usuarioId: string, lido?: boolean) {
+  async findAll(usuarioId: string, lido?: boolean, page = 1, limit = 40) {
     const where: { usuarioId: string; lido?: boolean } = { usuarioId };
     if (lido !== undefined) where.lido = lido;
 
-    return this.prisma.notificacao.findMany({
-      where,
-      orderBy: { criado_em: 'desc' },
-      take: 50,
-    });
+    const skip = (page - 1) * limit;
+    const [data, total] = await Promise.all([
+      this.prisma.notificacao.findMany({
+        where,
+        orderBy: { criado_em: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.notificacao.count({ where }),
+    ]);
+
+    return {
+      data,
+      total,
+      page,
+      totalPaginas: Math.ceil(total / limit),
+    };
   }
 
   async marcarComoLida(id: string, usuarioId: string) {

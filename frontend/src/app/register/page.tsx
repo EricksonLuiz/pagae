@@ -13,6 +13,7 @@ export default function RegisterPage() {
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
+  const [chavePix, setChavePix] = useState('')
   const [erro, setErro] = useState('')
   const [loading, setLoading] = useState(false)
   const { register } = useAuth()
@@ -23,7 +24,7 @@ export default function RegisterPage() {
     setErro('')
     setLoading(true)
     try {
-      await register(nome, email, senha)
+      await register(nome, email, senha, chavePix || undefined)
       router.push('/dashboard')
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao cadastrar')
@@ -78,6 +79,17 @@ export default function RegisterPage() {
                 minLength={6}
                 required
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="chavePix">Chave PIX <span className="text-slate-400 font-normal">(opcional)</span></Label>
+              <Input
+                id="chavePix"
+                type="text"
+                placeholder="CPF, email, telefone ou chave aleatória"
+                value={chavePix}
+                onChange={(e) => setChavePix(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">Será exibida para outros membros da casa realizarem pagamentos.</p>
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Cadastrando...' : 'Cadastrar'}

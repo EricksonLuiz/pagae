@@ -12,6 +12,7 @@ model Usuario {
   nome          String
   email         String   @unique
   senha         String
+  chave_pix     String?
   criado_em     DateTime @default(now())
 
   membros       Membro[]

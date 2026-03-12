@@ -9,9 +9,14 @@ export class NotificacoesController {
   constructor(private notificacoesService: NotificacoesService) {}
 
   @Get()
-  findAll(@CurrentUser() user: { id: string }, @Query('lido') lido?: string) {
+  findAll(
+    @CurrentUser() user: { id: string },
+    @Query('lido') lido?: string,
+    @Query('page') page?: string,
+  ) {
     const lidoFilter = lido === 'true' ? true : lido === 'false' ? false : undefined;
-    return this.notificacoesService.findAll(user.id, lidoFilter);
+    const pageNum = page ? Math.max(1, parseInt(page, 10)) : 1;
+    return this.notificacoesService.findAll(user.id, lidoFilter, pageNum);
   }
 
   @Put(':id/lido')

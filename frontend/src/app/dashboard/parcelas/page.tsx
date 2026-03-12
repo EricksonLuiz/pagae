@@ -39,7 +39,7 @@ export default function ParcelasPage() {
   const despesasParceladas = despesas?.filter((d) => d.quantidade_parcelas && d.quantidade_parcelas > 1) || []
 
   return (
-    <div className="space-y-8">
+    <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <h1 className="text-3xl font-bold text-slate-800">Parcelas</h1>
         <p className="text-muted-foreground mt-1">Despesas parceladas</p>
