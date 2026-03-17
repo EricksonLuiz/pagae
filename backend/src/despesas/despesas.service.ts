@@ -1,9 +1,13 @@
-import { Injectable, ForbiddenException, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../prisma/prisma.service';
-import { CasasService } from '../casas/casas.service';
-import { NotificacoesService } from '../notificacoes/notificacoes.service';
-import { CreateDespesaDto } from './dto/create-despesa.dto';
-import { UpdateDespesaDto } from './dto/update-despesa.dto';
+import {
+  Injectable,
+  ForbiddenException,
+  NotFoundException,
+} from "@nestjs/common";
+import { PrismaService } from "../prisma/prisma.service";
+import { CasasService } from "../casas/casas.service";
+import { NotificacoesService } from "../notificacoes/notificacoes.service";
+import { CreateDespesaDto } from "./dto/create-despesa.dto";
+import { UpdateDespesaDto } from "./dto/update-despesa.dto";
 
 @Injectable()
 export class DespesasService {
@@ -15,23 +19,35 @@ export class DespesasService {
 
   async create(casaId: string, usuarioId: string, dto: CreateDespesaDto) {
     const membro = await this.casasService.ensureMembro(casaId, usuarioId);
-    const isAdmin = membro.role === 'admin';
-    const mesFechado = await this.casasService.isMesFechado(casaId, dto.mes_referencia);
+    const isAdmin = membro.role === "admin";
+    const mesFechado = await this.casasService.isMesFechado(
+      casaId,
+      dto.mes_referencia,
+    );
     if (mesFechado && !isAdmin) {
-      throw new ForbiddenException('Este mês está fechado. Apenas administradores podem adicionar despesas.');
+      throw new ForbiddenException(
+        "Este mês está fechado. Apenas administradores podem adicionar despesas.",
+      );
     }
 
     const membrosAtivos = await this.prisma.membro.findMany({
       where: { casaId, ativo: true },
     });
-    if (membrosAtivos.length === 0) throw new ForbiddenException('Não há membros ativos na casa');
+    if (membrosAtivos.length === 0)
+      throw new ForbiddenException("Não há membros ativos na casa");
 
     const valorPorPessoa = dto.quantidade_parcelas
       ? dto.valor / dto.quantidade_parcelas / membrosAtivos.length
       : dto.valor / membrosAtivos.length;
 
     if (dto.quantidade_parcelas && dto.quantidade_parcelas >= 2) {
-      return this.criarDespesaParcelada(casaId, dto, membrosAtivos, valorPorPessoa, usuarioId);
+      return this.criarDespesaParcelada(
+        casaId,
+        dto,
+        membrosAtivos,
+        valorPorPessoa,
+        usuarioId,
+      );
     }
 
     const despesa = await this.prisma.despesa.create({
@@ -40,16 +56,18 @@ export class DespesasService {
         descricao: dto.descricao,
         valor: dto.valor,
         categoria: dto.categoria,
-        data_vencimento: dto.data_vencimento ? new Date(dto.data_vencimento) : null,
+        data_vencimento: dto.data_vencimento
+          ? new Date(dto.data_vencimento)
+          : null,
         quem_pagou: dto.quem_pagou,
         mes_referencia: dto.mes_referencia,
-        status: 'ativa',
+        status: "ativa",
         despesa_recorrente_id: dto.despesa_recorrente_id,
         rateios: {
           create: membrosAtivos.map((m) => ({
             membroId: m.id,
             valor: Math.round(valorPorPessoa * 100) / 100,
-            status: m.id === dto.quem_pagou ? 'confirmado' : 'pendente',
+            status: m.id === dto.quem_pagou ? "confirmado" : "pendente",
           })),
         },
       },
@@ -69,7 +87,7 @@ export class DespesasService {
     valorParcelaPorPessoa: number,
     usuarioId: string,
   ) {
-    const [ano, mes] = dto.mes_referencia.split('-').map(Number);
+    const [ano, mes] = dto.mes_referencia.split("-").map(Number);
     const valorParcela = dto.valor / dto.quantidade_parcelas!;
 
     const despesaPai = await this.prisma.despesa.create({
@@ -78,10 +96,12 @@ export class DespesasService {
         descricao: dto.descricao,
         valor: dto.valor,
         categoria: dto.categoria,
-        data_vencimento: dto.data_vencimento ? new Date(dto.data_vencimento) : null,
+        data_vencimento: dto.data_vencimento
+          ? new Date(dto.data_vencimento)
+          : null,
         quem_pagou: dto.quem_pagou,
         mes_referencia: dto.mes_referencia,
-        status: 'parcelada',
+        status: "parcelada",
         quantidade_parcelas: dto.quantidade_parcelas,
       },
       include: { rateios: true },
@@ -95,13 +115,13 @@ export class DespesasService {
         m -= 12;
         a++;
       }
-      const mesRef = `${a}-${String(m).padStart(2, '0')}`;
+      const mesRef = `${a}-${String(m).padStart(2, "0")}`;
       parcelas.push({
         despesaPaiId: despesaPai.id,
         numero: i + 1,
         valor: valorParcela,
         mes_referencia: mesRef,
-        status: i === 0 ? 'ativa' : 'pendente',
+        status: i === 0 ? "ativa" : "pendente",
       });
     }
 
@@ -112,7 +132,7 @@ export class DespesasService {
         despesaId: despesaPai.id,
         membroId: m.id,
         valor: Math.round(valorParcelaPorPessoa * 100) / 100,
-        status: m.id === dto.quem_pagou ? 'confirmado' : 'pendente',
+        status: m.id === dto.quem_pagou ? "confirmado" : "pendente",
       })),
     });
 
@@ -125,12 +145,22 @@ export class DespesasService {
     return despesaComRateios;
   }
 
-  private async notificarNovoRateio(despesa: { descricao?: string; rateios: { membro: { usuarioId: string } }[] }, excluirUsuarioId: string) {
+  private async notificarNovoRateio(
+    despesa: {
+      descricao?: string;
+      rateios: { membro: { usuarioId: string } }[];
+    },
+    excluirUsuarioId: string,
+  ) {
     const usuariosNotificar = despesa.rateios
       .map((r) => r.membro.usuarioId)
       .filter((id) => id !== excluirUsuarioId);
     for (const uid of usuariosNotificar) {
-      await this.notificacoesService.create(uid, 'novo_rateio', `Nova despesa para rateio: ${despesa.descricao || 'Despesa'}`);
+      await this.notificacoesService.create(
+        uid,
+        "novo_rateio",
+        `Nova despesa para rateio: ${despesa.descricao || "Despesa"}`,
+      );
     }
   }
 
@@ -145,7 +175,7 @@ export class DespesasService {
         rateios: { include: { membro: { include: { usuario: true } } } },
         parcelas: true,
       },
-      orderBy: { criado_em: 'desc' },
+      orderBy: { criado_em: "desc" },
     });
   }
 
@@ -158,24 +188,30 @@ export class DespesasService {
         casa: true,
       },
     });
-    if (!despesa) throw new NotFoundException('Despesa não encontrada');
+    if (!despesa) throw new NotFoundException("Despesa não encontrada");
     await this.casasService.ensureMembro(despesa.casaId, usuarioId);
     return despesa;
   }
 
   async update(id: string, usuarioId: string, dto: UpdateDespesaDto) {
     const despesa = await this.findOne(id, usuarioId);
-    const membro = await this.casasService.ensureMembro(despesa.casaId, usuarioId);
-    const mesFechado = await this.casasService.isMesFechado(despesa.casaId, despesa.mes_referencia);
-    if (mesFechado && membro.role !== 'admin') {
-      throw new ForbiddenException('Este mês está fechado. Apenas administradores podem editar.');
+    const membro = await this.casasService.ensureMembro(
+      despesa.casaId,
+      usuarioId,
+    );
+    if (membro.role !== "admin") {
+      throw new ForbiddenException(
+        "Apenas administradores podem editar despesas.",
+      );
     }
 
     return this.prisma.despesa.update({
       where: { id },
       data: {
         ...dto,
-        data_vencimento: dto.data_vencimento ? new Date(dto.data_vencimento) : undefined,
+        data_vencimento: dto.data_vencimento
+          ? new Date(dto.data_vencimento)
+          : undefined,
       },
       include: {
         rateios: { include: { membro: true } },
@@ -186,12 +222,15 @@ export class DespesasService {
 
   async remove(id: string, usuarioId: string) {
     const despesa = await this.findOne(id, usuarioId);
-    const membro = await this.casasService.ensureMembro(despesa.casaId, usuarioId);
-    const mesFechado = await this.casasService.isMesFechado(despesa.casaId, despesa.mes_referencia);
-    if (mesFechado && membro.role !== 'admin') {
-      throw new ForbiddenException('Este mês está fechado. Apenas administradores podem remover.');
+    const membro = await this.casasService.ensureMembro(
+      despesa.casaId,
+      usuarioId,
+    );
+    if (membro.role !== "admin") {
+      throw new ForbiddenException(
+        "Apenas administradores podem remover despesas.",
+      );
     }
     return this.prisma.despesa.delete({ where: { id } });
   }
-
 }

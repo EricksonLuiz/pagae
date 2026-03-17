@@ -83,23 +83,23 @@ const ABA_CONFIG: Record<
     accentBg: "bg-emerald-50",
     accentText: "text-emerald-700",
     borderActive: "border-emerald-600",
-    btnActive: "bg-emerald-600 text-white",
+    btnActive: "bg-emerald-600 text-black",
   },
   pessoal: {
     label: "Minhas Contas",
     icon: <User className="h-4 w-4" />,
-    accentBg: "bg-blue-50",
-    accentText: "text-blue-700",
-    borderActive: "border-blue-600",
-    btnActive: "bg-blue-600 text-white",
+    accentBg: "bg-emerald-50",
+    accentText: "text-emerald-700",
+    borderActive: "border-emerald-600",
+    btnActive: "bg-emerald-600 text-black",
   },
   todos: {
     label: "Todos os Gastos",
     icon: <LayoutGrid className="h-4 w-4" />,
-    accentBg: "bg-violet-50",
-    accentText: "text-violet-700",
-    borderActive: "border-violet-600",
-    btnActive: "bg-violet-600 text-white",
+    accentBg: "bg-emerald-50",
+    accentText: "text-emerald-700",
+    borderActive: "border-emerald-600",
+    btnActive: "bg-emerald-600 text-black",
   },
 };
 
@@ -231,7 +231,9 @@ function DashboardContent() {
             {veioDaCasa && casaNome ? casaNome : "Dashboard"}
           </h1>
           <p className="text-muted-foreground mt-1">
-            {veioDaCasa ? "Dashboard da residência" : "Visão geral das suas finanças"}
+            {veioDaCasa
+              ? "Dashboard da residência"
+              : "Visão geral das suas finanças"}
           </p>
         </div>
         <div className="mt-4 sm:mt-0 flex items-center rounded-xl border border-slate-200 bg-slate-50 overflow-hidden shadow-sm">
@@ -267,7 +269,7 @@ function DashboardContent() {
               href={`/dashboard?casaId=${c.id}`}
               className={`px-4 py-2 rounded-lg text-sm font-medium ${
                 casaSelecionada === c.id
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-emerald-600 text-black"
                   : "bg-white border text-slate-600 hover:bg-slate-50"
               }`}
             >
@@ -341,29 +343,29 @@ function DashboardContent() {
             label="Total mensal (parcelas)"
             value={`R$ ${totalPessoalMes.toFixed(2)}`}
             sub="Soma das parcelas mensais"
-            accentBg="bg-blue-50"
-            accentText="text-blue-700"
+            accentBg="bg-emerald-50"
+            accentText="text-emerald-700"
             loading={loadingContas}
           />
           <StatCard
             label="Total das dívidas"
             value={`R$ ${totalPessoalCompras.toFixed(2)}`}
             sub="Valor total das contas"
-            accentBg="bg-blue-50"
-            accentText="text-blue-700"
+            accentBg="bg-emerald-50"
+            accentText="text-emerald-700"
             loading={loadingContas}
           />
           <StatCard
             label="Você deve à casa"
             value={`R$ ${(dashboardPessoal?.deve ?? 0).toFixed(2)}`}
-            accentBg="bg-red-50"
-            accentText="text-red-700"
+            accentBg="bg-emerald-50"
+            accentText="text-red-600"
           />
           <StatCard
             label="Você tem a receber"
             value={`R$ ${(dashboardPessoal?.temReceber ?? 0).toFixed(2)}`}
-            accentBg="bg-blue-50"
-            accentText="text-blue-700"
+            accentBg="bg-emerald-50"
+            accentText="text-emerald-700"
           />
         </div>
       )}
@@ -375,16 +377,16 @@ function DashboardContent() {
             label="Meu total a pagar"
             value={`R$ ${totalTodosMes.toFixed(2)}`}
             sub="Minha parte no rateio + contas pessoais"
-            accentBg="bg-violet-50"
-            accentText="text-violet-700"
+            accentBg="bg-emerald-50"
+            accentText="text-emerald-700"
             loading={loadingCasa || loadingContas}
           />
           <StatCard
             label="Total compras + dívidas"
             value={`R$ ${totalTodasCompras.toFixed(2)}`}
             sub="Valor integral de tudo"
-            accentBg="bg-violet-50"
-            accentText="text-violet-700"
+            accentBg="bg-emerald-50"
+            accentText="text-emerald-700"
             loading={loadingCasa || loadingContas}
           />
           <StatCard
@@ -397,8 +399,8 @@ function DashboardContent() {
           <StatCard
             label="Minhas contas pessoais"
             value={`R$ ${totalPessoalMes.toFixed(2)}`}
-            accentBg="bg-blue-50"
-            accentText="text-blue-700"
+            accentBg="bg-emerald-50"
+            accentText="text-emerald-700"
             loading={loadingContas}
           />
         </div>
@@ -406,9 +408,9 @@ function DashboardContent() {
 
       {/* Listas detalhadas — Minhas Contas */}
       {aba === "pessoal" && contasPessoais && contasPessoais.length > 0 && (
-        <Card className="border-blue-100">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-blue-700">Minhas contas</CardTitle>
+            <CardTitle className="text-emerald-700">Minhas contas</CardTitle>
             <CardDescription>Detalhamento das contas pessoais</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -419,7 +421,7 @@ function DashboardContent() {
               >
                 <span className="text-sm font-medium">{c.descricao}</span>
                 <div className="text-right">
-                  <p className="text-sm font-semibold text-blue-700">
+                  <p className="text-sm font-semibold text-emerald-700">
                     R$ {c.valor_parcela.toFixed(2)}/mês
                   </p>
                   <p className="text-xs text-muted-foreground">

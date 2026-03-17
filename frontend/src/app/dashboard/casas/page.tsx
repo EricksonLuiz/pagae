@@ -70,10 +70,18 @@ function CopyPixButton({ chave_pix }: { chave_pix: string }) {
     try {
       await navigator.clipboard.writeText(chave_pix);
       setCopied(true);
-      toast({ variant: "success", title: "PIX copiado!", description: chave_pix });
+      toast({
+        variant: "success",
+        title: "PIX copiado!",
+        description: chave_pix,
+      });
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast({ variant: "destructive", title: "Erro ao copiar", description: "Não foi possível copiar a chave PIX." });
+      toast({
+        variant: "destructive",
+        title: "Erro ao copiar",
+        description: "Não foi possível copiar a chave PIX.",
+      });
     }
   }
 
@@ -289,7 +297,7 @@ export default function CasasPage() {
             className="overflow-hidden border-slate-200 shadow-sm hover:shadow-md transition-shadow"
           >
             {/* Faixa de cor no topo */}
-            <div className="h-1.5 bg-gradient-to-r from-emerald-400 to-teal-400" />
+            <div className="h-1.5 bg-primary" />
 
             <CardContent className="p-5">
               {/* Header do card */}
@@ -371,7 +379,9 @@ export default function CasasPage() {
               <Home className="h-7 w-7 text-slate-400" />
             </div>
             <div>
-              <p className="font-medium text-slate-700">Nenhuma casa cadastrada</p>
+              <p className="font-medium text-slate-700">
+                Nenhuma casa cadastrada
+              </p>
               <p className="text-sm text-muted-foreground mt-1">
                 Crie sua primeira casa para começar a dividir despesas.
               </p>

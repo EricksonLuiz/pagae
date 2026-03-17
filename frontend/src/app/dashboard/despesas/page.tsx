@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { CurrencyInput } from "@/components/ui/currency-input";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 
@@ -47,11 +47,11 @@ interface Casa {
 }
 
 const CORES_MEMBRO = [
-  "bg-blue-50 border-l-4 border-l-blue-400",
-  "bg-orange-50 border-l-4 border-l-orange-400",
-  "bg-violet-50 border-l-4 border-l-violet-400",
-  "bg-rose-50 border-l-4 border-l-rose-400",
-  "bg-teal-50 border-l-4 border-l-teal-400",
+  { borda: "border-l-4 border-l-blue-400", legenda: "bg-blue-400" },
+  { borda: "border-l-4 border-l-orange-400", legenda: "bg-orange-400" },
+  { borda: "border-l-4 border-l-violet-400", legenda: "bg-violet-400" },
+  { borda: "border-l-4 border-l-rose-400", legenda: "bg-rose-400" },
+  { borda: "border-l-4 border-l-teal-400", legenda: "bg-teal-400" },
 ];
 
 interface Despesa {
@@ -83,6 +83,9 @@ export default function DespesasPage() {
   const [mostrarParcela, setMostrarParcela] = useState(false);
   const [ordenarPorNome, setOrdenarPorNome] = useState(false);
   const [casaModal, setCasaModal] = useState("");
+  const [modalEdicaoAberto, setModalEdicaoAberto] = useState(false);
+  const [despesaEditando, setDespesaEditando] = useState<Despesa | null>(null);
+  const [valorEdicaoCents, setValorEdicaoCents] = useState(0);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -161,6 +164,57 @@ export default function DespesasPage() {
     },
   });
 
+  const updateMutation = useMutation({
+    mutationFn: ({ id, valor }: { id: string; valor: number }) =>
+      api(`/casas/${casaSelecionada}/despesas/${id}`, {
+        method: "PUT",
+        body: JSON.stringify({ valor }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["despesas", casaSelecionada, mesSelecionado],
+      });
+      setModalEdicaoAberto(false);
+      setDespesaEditando(null);
+      toast({
+        variant: "success",
+        title: "Despesa atualizada",
+        description: "O valor da despesa foi atualizado com sucesso.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: error.message || "Nao foi possivel atualizar a despesa.",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) =>
+      api(`/casas/${casaSelecionada}/despesas/${id}`, {
+        method: "DELETE",
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["despesas", casaSelecionada, mesSelecionado],
+      });
+      toast({
+        variant: "success",
+        title: "Despesa excluida",
+        description: "A despesa foi removida com sucesso.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: error.message || "Nao foi possivel excluir a despesa.",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     createMutation.mutate({
@@ -171,6 +225,46 @@ export default function DespesasPage() {
       parcelas: parcelas || undefined,
       data_vencimento: dataVencimento || undefined,
     });
+  };
+
+  const avisarSemPermissao = () => {
+    toast({
+      variant: "destructive",
+      title: "Acesso negado",
+      description: "Somente administradores podem excluir ou alterar despesas.",
+    });
+  };
+
+  const handleEditarClick = (despesa: Despesa) => {
+    if (!isAdmin) {
+      avisarSemPermissao();
+      return;
+    }
+    setDespesaEditando(despesa);
+    setValorEdicaoCents(Math.round(despesa.valor * 100));
+    setModalEdicaoAberto(true);
+  };
+
+  const handleSalvarEdicao = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!despesaEditando) return;
+    updateMutation.mutate({
+      id: despesaEditando.id,
+      valor: valorEdicaoCents / 100,
+    });
+  };
+
+  const handleExcluirClick = (despesa: Despesa) => {
+    if (!isAdmin) {
+      avisarSemPermissao();
+      return;
+    }
+
+    const confirmou = window.confirm(
+      `Deseja realmente excluir a despesa \"${despesa.descricao}\"?`,
+    );
+    if (!confirmou) return;
+    deleteMutation.mutate(despesa.id);
   };
 
   return (
@@ -374,6 +468,37 @@ export default function DespesasPage() {
             </div>
           </form>
         </Modal>
+
+        <Modal
+          open={modalEdicaoAberto}
+          onClose={() => {
+            setModalEdicaoAberto(false);
+            setDespesaEditando(null);
+          }}
+          title="Editar valor da despesa"
+        >
+          <form onSubmit={handleSalvarEdicao}>
+            <div className="grid gap-4 py-4">
+              <div className="space-y-2">
+                <Label>Descrição</Label>
+                <Input value={despesaEditando?.descricao || ""} disabled />
+              </div>
+              <div className="space-y-2">
+                <Label>Novo valor (R$)</Label>
+                <CurrencyInput
+                  value={valorEdicaoCents}
+                  onChange={setValorEdicaoCents}
+                  required
+                />
+              </div>
+            </div>
+            <div className="flex justify-end">
+              <Button type="submit" disabled={updateMutation.isPending}>
+                {updateMutation.isPending ? "Salvando..." : "Salvar"}
+              </Button>
+            </div>
+          </form>
+        </Modal>
       </div>
 
       {despesas && despesas.length > 0 ? (
@@ -387,7 +512,7 @@ export default function DespesasPage() {
                   className="flex items-center gap-1.5 text-xs text-slate-600"
                 >
                   <span
-                    className={`inline-block w-3 h-3 rounded-sm ${CORES_MEMBRO[i % CORES_MEMBRO.length].split(" ")[0]}`}
+                    className={`inline-block w-3 h-3 rounded-sm ${CORES_MEMBRO[i % CORES_MEMBRO.length].legenda}`}
                   />
                   {m.nome}
                 </span>
@@ -410,6 +535,9 @@ export default function DespesasPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-slate-50 border-b">
+                <th className="text-left px-2 py-3 font-medium text-slate-600 w-[72px]">
+                  Ações
+                </th>
                 <th className="text-left px-4 py-3 font-medium text-slate-600">
                   Data
                 </th>
@@ -450,14 +578,15 @@ export default function DespesasPage() {
                   const db = b.data_vencimento ?? b.created_at ?? "";
                   return da.localeCompare(db);
                 })
-                .map((d) => {
+                .map((d, idx) => {
                   const membroIdx =
                     casa?.membros?.findIndex((m) => m.id === d.quem_pagou) ??
                     -1;
-                  const corLinha =
+                  const bgLinha = idx % 2 === 0 ? "bg-white" : "bg-slate-50/50";
+                  const bordaLinha =
                     membroIdx >= 0
-                      ? CORES_MEMBRO[membroIdx % CORES_MEMBRO.length]
-                      : "bg-white";
+                      ? CORES_MEMBRO[membroIdx % CORES_MEMBRO.length].borda
+                      : "";
                   const nomeQuemPagou =
                     casa?.membros?.find((m) => m.id === d.quem_pagou)?.nome ??
                     d.quem_pagou;
@@ -473,7 +602,29 @@ export default function DespesasPage() {
                   const valorExibir =
                     mostrarParcela && parcelas ? d.valor / parcelas : d.valor;
                   return (
-                    <tr key={d.id} className={corLinha}>
+                    <tr key={d.id} className={`${bgLinha} ${bordaLinha}`}>
+                      <td className="px-2 py-3">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleEditarClick(d)}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+                            title="Editar valor"
+                            aria-label="Editar valor"
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleExcluirClick(d)}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                            title="Excluir despesa"
+                            aria-label="Excluir despesa"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
                       <td className="px-4 py-3 text-slate-500 whitespace-nowrap">
                         {dataExibir}
                       </td>
@@ -506,7 +657,7 @@ export default function DespesasPage() {
             <tfoot>
               <tr className="border-t bg-slate-50">
                 <td
-                  colSpan={4}
+                  colSpan={5}
                   className="px-4 py-3 font-medium text-slate-600"
                 >
                   Total

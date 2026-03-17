@@ -5,47 +5,49 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 142 76% 36%;
+    --popover-foreground: 0 0% 3.9%;
+    --primary: 142.1 76.2% 36.3%;
     --primary-foreground: 355.7 100% 97.3%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --secondary: 0 0% 96.1%;
+    --secondary-foreground: 0 0% 9%;
+    --muted: 0 0% 96.1%;
+    --muted-foreground: 0 0% 45.1%;
+    --accent: 0 0% 96.1%;
+    --accent-foreground: 0 0% 9%;
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 142 76% 36%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 142.1 76.2% 36.3%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 142 70% 45%;
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 0 0% 9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 0 0% 9%;
+    --popover-foreground: 0 0% 98%;
+    /* Verde primário = lab(61.1055% -41.0235 73.1483) ≈ hsl(142.1 70.6% 45.3%) */
+    --primary: 142.1 70.6% 45.3%;
     --primary-foreground: 144.9 80.4% 10%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 142.4 71.8% 29.2%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 0 0% 14.9%;
+    --accent-foreground: 0 0% 98%;
+    /* Destructive mais claro para ser legível em fundo escuro */
+    --destructive: 0 80% 62%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 142.1 70.6% 45.3%;
   }
 }
 
@@ -55,5 +57,111 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/*
+ * Overrides globais para dark mode.
+ * Verde de referência: lab(61.1055% -41.0235 73.1483) ≈ hsl(142.1 70.6% 45.3%)
+ */
+@layer utilities {
+  .bg-emerald-600 {
+    background-color: hsl(142.1 60% 55%);
+  }
+
+  /* ── Fundos neutros (remover tom azulado do slate) ── */
+  .dark .bg-white {
+    background-color: hsl(0 0% 9%);
+  }
+  /* linha base de tabela */
+  .dark .bg-slate-50 {
+    background-color: hsl(0 0% 11.5%);
+  }
+  /* linha alternada — diferença mínima de 1.5% para não sumir o texto */
+  .dark .bg-slate-50\/50 {
+    background-color: hsl(0 0% 10.2%);
+  }
+  .dark .bg-slate-100 {
+    background-color: hsl(0 0% 14.9%);
+  }
+  .dark .bg-slate-200 {
+    background-color: hsl(0 0% 18%);
+  }
+
+  /* ── Bordas ── */
+  .dark .border-slate-100,
+  .dark .border-slate-200,
+  .dark .border-slate-300 {
+    border-color: hsl(0 0% 18%);
+  }
+
+  /* ── Textos escuros → neutros, sem tom azulado ── */
+  .dark .text-slate-900 {
+    color: hsl(0 0% 98%);
+  }
+  .dark .text-slate-800 {
+    color: hsl(0 0% 95%);
+  }
+  .dark .text-slate-700 {
+    color: hsl(0 0% 85%);
+  }
+  .dark .text-slate-600 {
+    color: hsl(0 0% 65%);
+  }
+  .dark .text-slate-500 {
+    color: hsl(0 0% 55%);
+  }
+  .dark .text-slate-400 {
+    color: hsl(0 0% 45%);
+  }
+
+  /* ── Padronizar todos os verdes para o hue primário 142.1 ── */
+  .dark .text-emerald-900,
+  .dark .text-emerald-800,
+  .dark .text-emerald-700,
+  .dark .text-emerald-600 {
+    color: hsl(142.1 60% 55%);
+  }
+  .dark .text-emerald-500,
+  .dark .text-emerald-400 {
+    color: hsl(142.1 65% 62%);
+  }
+  .dark .hover\:text-emerald-700:hover {
+    color: hsl(142.1 60% 55%);
+  }
+
+  /* Fundos de badges/chips verdes — neutro em dark para não criar segundo tom de verde */
+  .dark .bg-emerald-50,
+  .dark .bg-emerald-100 {
+    background-color: hsl(0 0% 12%);
+  }
+  .dark .hover\:bg-emerald-50:hover {
+    background-color: hsl(0 0% 14.9%);
+  }
+
+  /* ── Vermelho / destructive mais claro em dark ── */
+  .dark .text-destructive {
+    color: hsl(0 80% 65%);
+  }
+  .dark .text-red-800,
+  .dark .text-red-700,
+  .dark .text-red-600 {
+    color: hsl(0 80% 65%);
+  }
+  .dark .bg-red-50,
+  .dark .bg-red-100 {
+    background-color: hsl(0 40% 10%);
+  }
+  .dark .border-red-200 {
+    border-color: hsl(0 40% 20%);
+  }
+}
+
+@keyframes auth-wave {
+  0% {
+    transform: translateY(0px);
+  }
+  100% {
+    transform: translateY(22px);
   }
 }

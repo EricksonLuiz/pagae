@@ -5,11 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,7 +50,7 @@ function SectionHeader({
 }
 
 export default function ConfiguracoesPage() {
-  const { usuario } = useAuth();
+  const { usuario, atualizarUsuario } = useAuth();
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -84,10 +80,19 @@ export default function ConfiguracoesPage() {
     mutationFn: () => patchMe({ nome }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["usuario-me"] });
-      toast({ variant: "success", title: "Nome atualizado", description: "Seu nome foi salvo com sucesso." });
+      atualizarUsuario({ nome });
+      toast({
+        variant: "success",
+        title: "Nome atualizado",
+        description: "Seu nome foi salvo com sucesso.",
+      });
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Erro", description: "Nao foi possivel salvar o nome." });
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Nao foi possivel salvar o nome.",
+      });
     },
   });
 
@@ -95,35 +100,65 @@ export default function ConfiguracoesPage() {
     mutationFn: () => patchMe({ chave_pix: chavePix || null }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["usuario-me"] });
-      toast({ variant: "success", title: "Chave PIX atualizada", description: chavePix ? "Sua chave PIX foi salva." : "Chave PIX removida." });
+      toast({
+        variant: "success",
+        title: "Chave PIX atualizada",
+        description: chavePix
+          ? "Sua chave PIX foi salva."
+          : "Chave PIX removida.",
+      });
     },
     onError: () => {
-      toast({ variant: "destructive", title: "Erro", description: "Nao foi possivel salvar a chave PIX." });
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Nao foi possivel salvar a chave PIX.",
+      });
     },
   });
 
   const senhaMutation = useMutation({
-    mutationFn: () => patchMe({ senha_atual: senhaAtual, nova_senha: novaSenha }),
+    mutationFn: () =>
+      patchMe({ senha_atual: senhaAtual, nova_senha: novaSenha }),
     onSuccess: () => {
       setSenhaAtual("");
       setNovaSenha("");
       setConfirmarSenha("");
       setErroSenha("");
-      toast({ variant: "success", title: "Senha alterada", description: "Sua senha foi atualizada com sucesso." });
+      toast({
+        variant: "success",
+        title: "Senha alterada",
+        description: "Sua senha foi atualizada com sucesso.",
+      });
     },
     onError: (err: Error) => {
-      const msg = err.message?.includes("incorreta") ? "Senha atual incorreta." : "Nao foi possivel alterar a senha.";
+      const msg = err.message?.includes("incorreta")
+        ? "Senha atual incorreta."
+        : "Nao foi possivel alterar a senha.";
       setErroSenha(msg);
-      toast({ variant: "destructive", title: "Erro ao alterar senha", description: msg });
+      toast({
+        variant: "destructive",
+        title: "Erro ao alterar senha",
+        description: msg,
+      });
     },
   });
 
   const handleSenha = (e: React.FormEvent) => {
     e.preventDefault();
     setErroSenha("");
-    if (!senhaAtual) { setErroSenha("Informe a senha atual."); return; }
-    if (novaSenha.length < 6) { setErroSenha("A nova senha deve ter pelo menos 6 caracteres."); return; }
-    if (novaSenha !== confirmarSenha) { setErroSenha("As senhas nao conferem."); return; }
+    if (!senhaAtual) {
+      setErroSenha("Informe a senha atual.");
+      return;
+    }
+    if (novaSenha.length < 6) {
+      setErroSenha("A nova senha deve ter pelo menos 6 caracteres.");
+      return;
+    }
+    if (novaSenha !== confirmarSenha) {
+      setErroSenha("As senhas nao conferem.");
+      return;
+    }
     senhaMutation.mutate();
   };
 
@@ -156,7 +191,10 @@ export default function ConfiguracoesPage() {
         </CardHeader>
         <CardContent>
           <form
-            onSubmit={(e) => { e.preventDefault(); perfilMutation.mutate(); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              perfilMutation.mutate();
+            }}
             className="space-y-4"
           >
             <div className="space-y-1.5">
@@ -175,7 +213,9 @@ export default function ConfiguracoesPage() {
                 disabled
                 className="bg-slate-50 text-slate-400 cursor-not-allowed"
               />
-              <p className="text-xs text-slate-400">O email nao pode ser alterado.</p>
+              <p className="text-xs text-slate-400">
+                O email nao pode ser alterado.
+              </p>
             </div>
             <Button type="submit" disabled={perfilMutation.isPending}>
               {perfilMutation.isPending ? "Salvando..." : "Salvar nome"}
@@ -195,7 +235,10 @@ export default function ConfiguracoesPage() {
         </CardHeader>
         <CardContent>
           <form
-            onSubmit={(e) => { e.preventDefault(); pixMutation.mutate(); }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              pixMutation.mutate();
+            }}
             className="space-y-4"
           >
             <div className="space-y-1.5">
@@ -269,7 +312,11 @@ export default function ConfiguracoesPage() {
                 {erroSenha}
               </div>
             )}
-            <Button type="submit" variant="destructive" disabled={senhaMutation.isPending}>
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={senhaMutation.isPending}
+            >
               {senhaMutation.isPending ? "Alterando..." : "Alterar senha"}
             </Button>
           </form>

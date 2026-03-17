@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { useTheme } from "next-themes";
 import { useAuth } from "@/contexts/auth-context";
 import { api } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,8 @@ import {
   CreditCard,
   Menu,
   X,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 const navItems = [
@@ -43,6 +46,7 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [menuAberto, setMenuAberto] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   const { data: notifData } = useQuery({
     queryKey: ["notificacoes-count"],
@@ -73,12 +77,23 @@ export default function DashboardLayout({
   }
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="min-h-screen flex bg-background">
       {/* Sidebar — visível apenas em desktop */}
-      <aside className="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col">
-        <div className="p-6 border-b">
-          <h1 className="text-xl font-bold text-emerald-700">Pagaê</h1>
-          <p className="text-sm text-muted-foreground mt-1">
+      <aside className="hidden md:flex w-64 bg-card border-r border-border flex-col">
+        <div className="p-6 border-b border-border flex flex-col items-center text-center">
+          <div className="h-14 w-40 rounded-2xl bg-emerald-600 flex items-center justify-center px-3">
+            <div className="flex items-center justify-center gap-2">
+              <img
+                src="/brand/icone.svg"
+                alt="Pagae"
+                className="block h-6 w-6"
+              />
+              <span className="text-white text-2xl font-extrabold leading-none">
+                Pagae
+              </span>
+            </div>
+          </div>
+          <p className="text-sm text-muted-foreground mt-2">
             {usuario.nome || usuario.email}
           </p>
         </div>
@@ -95,8 +110,8 @@ export default function DashboardLayout({
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   isActive
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "text-slate-600 hover:bg-slate-100"
+                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400"
+                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -110,10 +125,21 @@ export default function DashboardLayout({
             );
           })}
         </nav>
-        <div className="p-4 border-t">
+        <div className="p-4 border-t border-border space-y-1">
+          <button
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4" />
+            ) : (
+              <Moon className="h-4 w-4" />
+            )}
+            {theme === "dark" ? "Tema Claro" : "Tema Escuro"}
+          </button>
           <Button
             variant="ghost"
-            className="w-full justify-start"
+            className="w-full justify-start text-muted-foreground hover:text-accent-foreground"
             onClick={logout}
           >
             <LogOut className="h-4 w-4 mr-2" />
@@ -143,7 +169,7 @@ export default function DashboardLayout({
         <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
           {/* Retângulo com itens expandidos */}
           {menuAberto && (
-            <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden w-56">
+            <div className="bg-card rounded-2xl shadow-2xl border border-border overflow-hidden w-56">
               {/* Itens de navegação */}
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -158,12 +184,14 @@ export default function DashboardLayout({
                     href={item.href}
                     className={`flex items-center gap-4 px-5 py-4 w-full transition-colors ${
                       isActive
-                        ? "bg-emerald-600 text-white"
-                        : "text-slate-700 hover:bg-emerald-50"
+                        ? "bg-emerald-600 text-black"
+                        : "text-foreground hover:bg-accent"
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
-                    <span className="text-sm font-medium flex-1">{item.label}</span>
+                    <span className="text-sm font-medium flex-1">
+                      {item.label}
+                    </span>
                     {isNotif && naoLidas > 0 && (
                       <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-red-500 text-white text-xs font-bold flex items-center justify-center">
                         {naoLidas > 99 ? "99+" : naoLidas}
@@ -172,8 +200,21 @@ export default function DashboardLayout({
                   </Link>
                 );
               })}
-              {/* Separador + Sair */}
-              <div className="border-t border-slate-100">
+              {/* Separador + Toggle Tema + Sair */}
+              <div className="border-t border-border">
+                <button
+                  onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                  className="flex items-center gap-4 px-5 py-4 w-full text-foreground hover:bg-accent transition-colors"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <Moon className="h-4 w-4 shrink-0" />
+                  )}
+                  <span className="text-sm font-medium">
+                    {theme === "dark" ? "Tema Claro" : "Tema Escuro"}
+                  </span>
+                </button>
                 <button
                   onClick={() => {
                     logout();
